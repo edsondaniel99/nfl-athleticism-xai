@@ -3,7 +3,7 @@ Modelado predictivo y explicabilidad (XAI con SHAP) del NGS Athleticism Score en
 
 # Predicción y Explicabilidad (XAI) del Puntaje NGS
 
-[Abrir en Google Colab]([https://colab.research.google.com/drive/1oO8Rc5-VLgsTfQXZkPfBTqxpowD9wMCV?usp=sharing](https://colab.research.google.com/drive/1oO8Rc5-VLgsTfQXZkPfBTqxpowD9wMCV?usp=sharing)) | [Leer Informe Ejecutivo](docs/Informe_Ejecutivo.md)
+[Abrir en Google Colab](https://colab.research.google.com/drive/1oO8Rc5-VLgsTfQXZkPfBTqxpowD9wMCV?usp=sharing](https://colab.research.google.com/drive/1oO8Rc5-VLgsTfQXZkPfBTqxpowD9wMCV?usp=sharing) | [Leer Informe Ejecutivo](docs/Informe_Ejecutivo.md)
 
 ---
 
