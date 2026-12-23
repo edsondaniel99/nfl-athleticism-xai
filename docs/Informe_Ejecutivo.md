@@ -1,50 +1,48 @@
 # Informe Ejecutivo: Predicción y Explicabilidad (XAI) del NGS Athleticism Score
 
 **Autor:** Edson Daniel López López  
-**Cohorte:** NFL Combine (Clases 2023–2025, n = 510 prospectos)  
-**Estándares:** CRISP-DM, ISO/IEC 25012, ISO/IEC 42001, NOM-151 y LFPDPPP
+**Cohorte:** NFL Combine (Clases 2023–2025, N = 510 prospectos únicos)  
+**Estándares:** CRISP-DM · ISO/IEC 25012 · ISO/IEC 42001 · LFPDPPP
 
 ---
 
 ## 1. Resumen Ejecutivo
-Este proyecto desarrolla un pipeline reproducible para predecir el **NGS Athleticism Score** (escala 0 a 100) a partir de pruebas físicas y antropométricas del NFL Combine, explicando cada predicción mediante valores **SHAP**.
+Este proyecto construye un pipeline reproducible para estimar el **NGS Athleticism Score** (`ngs_athleticism_score`, escala 0–100; rango **51–99 pts** en la cohorte) a partir de pruebas biomecánicas y antropométricas del NFL Combine, auditar su gobernanza y explicar cada predicción mediante **SHAP**.
 
-Tras evaluar cuatro familias de algoritmos con validación cruzada (5-Fold), el modelo ganador (**Extra Trees Optimizado**) obtuvo en el conjunto de prueba independiente ($n = 102$):
-* **RMSE:** `6.192` puntos (mejorando el base inicial de `6.601`).
-* **MAE:** `4.632` puntos | **R²:** `0.661`.
-* **Precisión operativa:** `64.7 %` dentro de $\pm 5$ puntos y `74.5 %` de exactitud al clasificar bandas atléticas (*Promedio*, *Sólido*, *Élite*) con `0.0 %` de falsos positivos graves.
-
-
----
-
-## 2. Gobernanza y Calidad de Datos
-
-* **ISO/IEC 25012 & NOM-151:** Auditoría de 510 prospectos únicos (`nfl_id`), integridad del objetivo (rango 51–99) y bloqueo de variables posteriores al Combine para evitar *data leakage*.
-* **LFPDPPP:** Anonimización y aislamiento previo de nombres e identificadores personales antes del modelado.
-* **ISO/IEC 42001:** Explicabilidad algorítmica global e individual mediante descomposición matemática SHAP.
+Tras evaluar cuatro familias con validación cruzada de 5 folds (`5-Fold CV`) y ajustar hiperparámetros sin tocar el conjunto de prueba, el modelo campeón seleccionado fue **HistGradientBoosting** (**RMSE Val 5.964 ± 0.545**). En la muestra ciega de prueba (n = 102) obtuvo:
+* **RMSE:** `6.506` puntos (sensibilidad a *outliers*: `±6.5 pts`)
+* **MAE:** `4.991` puntos (error medio por prospecto: `±5.0 pts`)
+* **R²:** `0.625` (`62.5%` de varianza explicada) | **R² Ajustado:** `0.555` (16 variables) | **sMAPE:** `7.15%`
 
 ---
 
-## 3. Comparativa del Torneo Multi-Familia (Test, n = 102)
-
-| Modelo Evaluado | Familia | RMSE Test | MAE Test | R² Test |
-| :--- | :--- | :---: | :---: | :---: |
-| **Extra Trees (Campeón)** | Bagging Aleatorizado | **6.192** | **4.632** | **0.661** |
-| HistGradientBoosting | Gradient Boosting | 6.506 | 4.991 | 0.625 |
-| SVR (Kernel RBF) | Máquinas de Soporte Vectorial | 6.623 | 5.242 | 0.612 |
-| Ridge Regression | Regresión Lineal | 7.471 | 5.726 | 0.506 |
+## 2. Gobernanza, Calidad de Datos y Diseño
+* **ISO/IEC 25012 y LFPDPPP:** Cruce por `nfl_id`, verificación de unicidad, no nulidad y rango del *target*, cálculo de `age_at_combine` y aislamiento de identificadores personales antes del modelado.
+* **Partición temprana y hallazgos en Train (n = 408):** Split estratificado 80/20 por `combine_position` (`Train = 408`, `Test = 102`) previo a auditar faltantes y correlaciones. `speed_score` lidera la correlación lineal (`r = 0.562`), seguido de `vertical` (`0.364`) y `bench_reps` (`0.285`); se descartan redundancias (`wing_span`, `burst_index`).
+* **Tratamiento asimétrico (por qué no se imputa igual en todo):** En modelos clásicos (`Ridge`, `SVR`, `Extra Trees`) se aplica `SimpleImputer(strategy="median")` + `StandardScaler` + `OneHotEncoder` porque requieren entradas numéricas completas y sin escala; en `HistGradientBoosting` se aprovechan categorías nativas y partición de faltantes para preservar señales no lineales.
+* **ISO/IEC 42001:** Explicabilidad global e individual con `TreeExplainer` / **SHAP** y exportación del artefacto serializado `ngs_athleticism_pipeline.joblib`.
 
 ---
 
-## 4. Explicabilidad Biomecánica (Valores SHAP)
+## 3. Torneo Multi-Familia y Auditoría Final
+La selección del campeón se realizó exclusivamente por `5-Fold CV` en `Train`; la evaluación final en `Test` (n = 102) se reporta para el pipeline ganador:
 
-1. **Speed Score (`± 2.99 pts`):** Principal impulsor del puntaje; valida que la potencia ajustada al peso supera a la velocidad aislada.
-2. **Grupo Posicional (`± 2.13 pts`):** Calibra la expectativa atlética según el rol funcional en el Combine.
-3. **Salto Vertical (`± 1.43 pts`) y 40 Yardas (`± 1.36 pts`):** Complementan la medición de explosividad y aceleración lineal.
+| Modelo / Etapa | Familia | RMSE | MAE | R² | Notas de auditoría |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **HistGradientBoosting (Campeón)** | Gradient Boosting | **6.506** | **4.991** | **0.625** | Val 5-Fold: `5.964 ± 0.545` (Test n = 102) |
+| SVR (Kernel RBF) | Máquinas de Soporte Vectorial | — | — | — | Referencia CV: `6.098 ± 0.180` |
+| Extra Trees | Bagging Aleatorizado | — | — | — | Referencia CV: `6.193 ± 0.379` |
+| Ridge (Lineal) | Regresión Lineal | — | — | — | Base CV: `7.153 ± 0.226` |
+
+---
+
+## 4. Explicabilidad (SHAP), Smoke Test y Riesgo Operativo
+* **Señal biomecánica:** `speed_score` encabeza el impacto absoluto (`|SHAP|`) en el puntaje atlético, calibrado por contexto posicional y pruebas físicas.
+* **Smoke test del artefacto (`.joblib`):** Recarga verificada sobre `X_test.head(3)`: **Wyatt Milum** (`74` vs `66.8`), **T'Vondre Sweat** (`63` vs `69.5`) y **Peter Skoronski** (`84` vs `83.9`).
+* **Riesgo por bandas:** La detección de prospectos **Élite (≥ 80)** es conservadora y los residuos muestran banda de `±5 pts`, por lo que el modelo debe operar como apoyo a *scouting* y no como descarte automático.
 
 ---
 
 ## 5. Conclusiones y Siguiente Fase
-
-* **Impacto en Scouting:** El modelo clasifica con **74.5 % de exactitud** los niveles atléticos y garantiza **0.0 % de falsos positivos extremos** (ningún prospecto *Promedio* fue clasificado como *Élite*).
-* **Escalabilidad (Fase 2):** Arquitectura lista para integrar telemetría cinemática a 10 Hz (`combine_tracking.csv`) y métricas de juego real en temporada regular (`player_play.csv`).
+* **Operación recomendada:** Integrar `ngs_athleticism_pipeline.joblib` como filtro de preselección junto con revisión de video, contexto posicional y reportes médicos; respaldar el `.joblib` en almacenamiento persistente.
+* **Escalabilidad (Fase 2):** Base lista para incorporar telemetría cinemática a 10 Hz y métricas de juego real en temporada regular, vigilando *drift* en pruebas opcionales.
