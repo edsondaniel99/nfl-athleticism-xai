@@ -3,7 +3,7 @@ Modelado predictivo y explicabilidad (XAI con SHAP) del NGS Athleticism Score en
 
 # Predicción y Explicabilidad (XAI) del Puntaje NGS
 
-[Abrir en Google Colab](https://google.com) | [Leer Informe Ejecutivo](docs/Informe_Ejecutivo.md)
+[Abrir en Google Colab](https://github.com/edsondaniel99/nfl-athleticism-xai/blob/main/Modelado_Predictivo_y_Explicabilidad_(XAI)_del_NGS_Athleticism_Score_en_el_NFL_Combine_(2023%E2%80%932025).ipynb) | [Leer Informe Ejecutivo](docs/Informe_Ejecutivo.md)
 
 
 ---
