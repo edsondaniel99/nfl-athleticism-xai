@@ -41,3 +41,32 @@ El modelo alcanza un **RMSE de 6.192 puntos**, un **MAE de 4.632 puntos** y un *
 ├── Modelado_Predictivo_y_Explicabilidad_(XAI)_del_NGS_Athleticism_Score_en_el_NFL_Combine_(2023–2025).ipynb
 ├── README.md
 └── requirements.txt
+
+```
+
+## Cómo Ejecutar y Reproducir
+
+### Opción A: En Google Colab (En la nube)
+1. Haz clic en **Abrir en Google Colab** al inicio de este documento.
+2. Guarda `players.csv` y `combine_results.csv` dentro de una carpeta llamada `NFL data` en tu Google Drive.
+3. Ejecuta todas las celdas desde *Entorno de ejecución > Ejecutar todas*.
+
+### Opción B: En Computadora Local
+1. Clona el repositorio y entra al directorio:
+   ```bash
+   git clone https://github.com/edsondaniel99/nfl-athleticism-xai.git
+   cd nfl-athleticism-xai
+   ```
+2. Crea un entorno virtual e instala las dependencias:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # En Windows: venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+3. Crea una carpeta `data/` en la raíz del proyecto y coloca ahí `players.csv` y `combine_results.csv`.
+4. Abre el archivo `.ipynb` en Jupyter Notebook o VS Code y ejecuta todas las celdas.
+
+## Limitaciones y Gobernanza
+* **Cobertura de bandas altas:** Los casos fronterizos y las bandas de alto desempeño deben revisarse siempre con video, contexto posicional y reportes médicos.
+* **Monitoreo de datos:** Conviene vigilar el comportamiento y posibles sesgos (*drift*) en futuras clases del Draft, especialmente en pruebas opcionales con datos faltantes.
+* **Privacidad:** Evita publicar o compartir datos personales no autorizados junto con los resultados del modelo.
